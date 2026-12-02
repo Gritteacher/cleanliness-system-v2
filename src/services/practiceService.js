@@ -2,6 +2,8 @@ import { supabase } from '../lib/supabase.js';
 import { photoExtension } from '../utils/photoInput.js';
 
 export async function loadPracticeRoster(date) {
+  // Added December duties use manually entered names, not November's roster.
+  if (date >= '2026-12-01') return [];
   if (!supabase) throw new Error('ยังไม่ได้เชื่อมต่อระบบตารางเวร');
   const { data, error } = await supabase.from('cs_practice_duty_roster')
     .select('duty_date,team_id,teacher_names').eq('duty_date', date).order('team_id');

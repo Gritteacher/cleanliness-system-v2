@@ -1,5 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.110.2';
 import {validatedPhotoType} from '../_shared/photoValidation.js';
+import {practiceSchedule} from '../_shared/practiceCalendar.js';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,x-client-info,content-type','Access-Control-Allow-Methods':'POST,OPTIONS'};
 const url=Deno.env.get('SUPABASE_URL')!,serviceKey=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -39,7 +40,7 @@ Deno.serve(async req=>{
     }
     let payload={};
     if(['create','update'].includes(p.operation)){
-      if(!/^2026-11-\d{2}$/.test(p.duty_date||'')||p.duty_date<'2026-11-02'||p.duty_date>'2026-11-30'||p.duty_date==='2026-11-07'||!['maen','yaowaman','nipha','piyarat','phanu'].includes(p.team_id))fail('วันที่หรือคณะสีไม่ถูกต้อง');
+      if(!practiceSchedule(p.duty_date).enabled||!['maen','yaowaman','nipha','piyarat','phanu'].includes(p.team_id))fail('วันที่หรือคณะสีไม่ถูกต้อง');
       if(!Array.isArray(p.teacher_names)||p.teacher_names.length<1||p.teacher_names.length>4||p.teacher_names.some((name:unknown)=>typeof name!=='string'||name.trim().length<2||name.trim().length>120))fail('กรุณาระบุชื่อครู 1–4 คน ชื่อละ 2–120 ตัวอักษร');
       if(!['normal','incident'].includes(p.outcome)||typeof p.details!=='string'||!p.details.trim()||p.details.trim().length>3000||typeof p.action_taken!=='string'||p.action_taken.trim().length>2000||(p.outcome==='incident'&&!p.action_taken.trim()))fail('กรุณากรอกรายละเอียดให้ครบถ้วน');
       const keep=p.keep_photos||[];if(!Array.isArray(keep)||new Set(keep).size!==keep.length||keep.some((full:unknown)=>!existing?.photos.some((image:{full:string})=>image.full===full)))fail('ภาพเดิมไม่ถูกต้อง');

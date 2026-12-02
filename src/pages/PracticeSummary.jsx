@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { loadPracticeReports } from '../services/practiceService.js';
 import { reportTeacherNames } from '../utils/practiceTeachers.js';
 import { applyWorkbookAttribution } from '../utils/exportAttribution.js';
-import { PRACTICE_START, PRACTICE_END, PRACTICE_TEAMS, practiceSchedule } from '../utils/practiceSchedule.js';
+import { PRACTICE_START, PRACTICE_END, PRACTICE_TEAMS, practiceSchedule, practiceDays } from '../utils/practiceSchedule.js';
 
 export default function PracticeSummary({ navigate }) {
   const [start,setStart]=useState(PRACTICE_START),[end,setEnd]=useState(PRACTICE_END),[team,setTeam]=useState('all'),[incident,setIncident]=useState(false);
@@ -12,7 +12,7 @@ export default function PracticeSummary({ navigate }) {
   },[start,end,refresh]);
   const teams=PRACTICE_TEAMS.filter(t=>team==='all'||t.id===team);
   const rows=reports.filter(r=>(team==='all'||r.team_id===team)&&(!incident||r.outcome==='incident'));
-  const days=Array.from({length:30},(_,i)=>`2026-11-${String(i+1).padStart(2,'0')}`).filter(d=>d>=start&&d<=end&&practiceSchedule(d).enabled);
+  const days=practiceDays(start,end);
   const summary=teams.map(t=>{const matches=reports.filter(r=>r.team_id===t.id);const count=new Set(matches.map(r=>r.duty_date)).size;return{team:t,days:count,missing:days.length-count,reports:matches.length,incidents:matches.filter(r=>r.outcome==='incident').length};});
   async function exportExcel(){setExporting(true);setError('');try{
     const module=await import('exceljs'); const ExcelJS=module.default||module;const book=new ExcelJS.Workbook();

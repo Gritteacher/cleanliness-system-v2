@@ -18,6 +18,12 @@ test('four teachers are all preserved directly on the single daily sheet',()=>{
  for(const name of names)assert.ok(html.includes(`<li>${name}</li>`));
 });
 test('valid date ranges include each calendar day and sort selected colors consistently',()=>{const value=practicePdfOptions({start:'2026-11-06',end:'2026-11-08',teamIds:['phanu','maen']});assert.deepEqual(value.days,['2026-11-06','2026-11-07','2026-11-08']);assert.deepEqual(value.teamIds,['maen','phanu']);});
+test('December exports span months, skip non-duty December dates and show correct hours',()=>{
+ const opts=practicePdfOptions({start:'2026-11-30',end:'2026-12-08',teamIds:['maen']});
+ assert.deepEqual(opts.days,['2026-11-30','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08']);
+ const html=render([],opts);assert.ok(html.includes('18.00'));assert.ok(html.includes('08.00–16.00'));
+ for(const day of ['01','05','06'])assert.throws(()=>practicePdfOptions({start:`2026-12-${day}`,end:`2026-12-${day}`,teamIds:['maen']}));
+});
 test('invalid dates, reversed ranges and invalid colors are rejected',()=>{for(const patch of [{start:'2026-11-31'},{start:'2026-11-04',end:'2026-11-02'},{teamIds:[]},{teamIds:['maen','maen']},{teamIds:['unknown']},{end:'bad'}])assert.throws(()=>practicePdfOptions({...options,...patch}));});
 test('daily sheet contains all five colors including clearly missing reports',()=>{const html=render([report]);assert.equal((html.match(/class="team-card"/g)||[]).length,5);assert.equal((html.match(/ยังไม่ส่งรายงาน/g)||[]).length,4);assert.ok(html.includes('ครูทดสอบ'));assert.ok(!html.includes('เลขอ้างอิง'));assert.equal((html.match(/class="sheet"/g)||[]).length,1);});
 test('filter omits unselected colors and dates',()=>{const opts=practicePdfOptions({start:'2026-11-02',end:'2026-11-02',teamIds:['maen']});const html=render([report,{...report,team_id:'phanu',teacher_name:'ไม่ควรแสดง',teacher_names:['ไม่ควรแสดง']}],opts);assert.equal((html.match(/class="team-card"/g)||[]).length,1);assert.ok(!html.includes('ไม่ควรแสดง'));});

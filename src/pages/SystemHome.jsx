@@ -18,7 +18,7 @@ export default function SystemHome({ navigate }) {
       </button>
       <button type="button" className="system-choice practice-choice" onClick={() => navigate('/practice')}>
         <span className="system-choice-head"><span className="system-choice-icon"><Icon name="clipboard" size={24} /></span><span className="system-choice-number">02 · COLOR TEAM</span></span>
-        <h2>ระบบรายงานเวรดูแลนักเรียน<span>ฝึกซ้อมกิจกรรมคณะสี</span></h2><p>2–30 พฤศจิกายน 2569 · กรอกรายงานได้ทันที</p><span className="system-choice-action">รายงานเวรฝึกซ้อม <span><Icon name="arrow" size={18} /></span></span>
+        <h2>ระบบรายงานเวรดูแลนักเรียน<span>ฝึกซ้อมกิจกรรมคณะสี</span></h2><p>พฤศจิกายน–ธันวาคม 2569 · กรอกรายงานได้ทันที</p><span className="system-choice-action">รายงานเวรฝึกซ้อม <span><Icon name="arrow" size={18} /></span></span>
       </button>
       <a className="system-choice shirt-choice" href="https://dsnsize.gritspace.cc/" target="_blank" rel="noopener noreferrer" aria-label="ระบบจัดการเสื้อกีฬาภายใน (เปิดแท็บใหม่)">
         <span className="system-choice-head"><span className="system-choice-icon"><Icon name="shirt" size={24} /></span><span className="system-choice-number">03 · SPORTS SHIRT</span></span>
