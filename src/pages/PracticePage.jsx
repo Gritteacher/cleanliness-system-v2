@@ -8,7 +8,7 @@ import { enteredTeacherNames, draftTeacherNames, applyRosterNames, MAX_PRACTICE_
 import { bangkokDate } from '../services/v3Service.js';
 import { loadPracticeReports, loadPracticeRoster, sendPracticeReport, watchPracticeReports, managePracticeReport } from '../services/practiceService.js';
 import { compressSubmissionPhoto } from '../utils/photoCompression.js';
-import { PRACTICE_START, PRACTICE_END, PRACTICE_TEAMS, practiceDefaultDate, practiceSchedule, practiceDateLabel } from '../utils/practiceSchedule.js';
+import { PRACTICE_START, PRACTICE_END, PRACTICE_PERIOD_LABEL, PRACTICE_TEAMS, practiceDefaultDate, practiceSchedule, practiceDateLabel } from '../utils/practiceSchedule.js';
 
 function newDraft(names) { return { id: crypto.randomUUID(), names: draftTeacherNames(names), namesTouched: false, outcome: 'normal', details: '', action: '', confirmed: false, photos: [], busy: false, preparing: false, error: '', success: '' }; }
 
@@ -114,7 +114,7 @@ export default function PracticePage({ navigate, isAdmin = false }) {
   }
   return <section className="page-container practice-page">
     <div className="practice-toolbar"><button type="button" className="practice-back" onClick={() => navigate('/')}>← เลือกระบบ</button><div className="practice-toolbar-actions">{isAdmin&&<PracticePdfExport date={date} isAdmin={isAdmin}/>} {isAdmin && <button type="button" className="practice-admin-link" onClick={() => navigate('/practice/summary')}><Icon name="chart" size={16} /> สรุปรายงานเวรฝึกซ้อม</button>}</div></div>
-    <header className="practice-page-heading practice-report-hero"><span className="eyebrow">COLOR TEAM · DUTY REPORT</span><h1>รายงานเวรดูแลนักเรียน<span>ฝึกซ้อมกิจกรรมคณะสี</span></h1><p><Icon name="calendar" size={16} /> 2–30 พฤศจิกายน 2569</p><small>เลือกวันที่ แล้วกดกรอกข้อมูลที่คณะสีของท่าน</small></header>
+    <header className="practice-page-heading practice-report-hero"><span className="eyebrow">COLOR TEAM · DUTY REPORT</span><h1>รายงานเวรดูแลนักเรียน<span>ฝึกซ้อมกิจกรรมคณะสี</span></h1><p><Icon name="calendar" size={16} /> {PRACTICE_PERIOD_LABEL}</p><small>เลือกวันที่ แล้วกดกรอกข้อมูลที่คณะสีของท่าน</small></header>
     {isAdmin&&<div className="practice-admin-toolbar"><span>จัดการรายงาน · Admin</span><button type="button" aria-pressed={deletedMode} onClick={()=>setShowDeleted(value=>!value)} disabled={adminBusy}>{deletedMode?'กลับรายงานปัจจุบัน':'รายการที่ลบ / กู้คืน'}</button></div>}
     {isAdmin&&adminNotice&&<p className="practice-success" role="status">{adminNotice}</p>}
     <div className="practice-date-panel"><label>วันที่ปฏิบัติเวร<input aria-label="วันที่ปฏิบัติเวรฝึกซ้อม" type="date" min={PRACTICE_START} max={PRACTICE_END} value={date} disabled={active > 0} onInput={e => { if (e.target.value >= PRACTICE_START && e.target.value <= PRACTICE_END) setDate(e.target.value); }} /></label><div><strong>{practiceDateLabel(date)}</strong><span>{schedule.label}</span></div><div className="practice-completion"><strong>{deletedMode?String(reports.length):schedule.enabled ? `${complete}/5` : 'งดซ้อม'}</strong><span>{deletedMode?'รายงานที่ลบ':schedule.enabled ? 'คณะสีรายงานแล้ว' : 'ไม่ต้องส่งรายงาน'}</span></div></div>

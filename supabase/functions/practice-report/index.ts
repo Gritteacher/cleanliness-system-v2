@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.110.2';
 import { validatedPhotoType } from '../_shared/photoValidation.js';
+import { practiceSchedule } from '../_shared/practiceCalendar.js';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const url = Deno.env.get('SUPABASE_URL')!;
@@ -31,7 +32,8 @@ Deno.serve(async req => {
     const form = await limitedBody(req);
     let p; try { p = JSON.parse(String(form.get('report'))); } catch { fail('ข้อมูลรายงานไม่ถูกต้อง'); }
     if (!p || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p.id || '')) fail('เลขอ้างอิงไม่ถูกต้อง');
-    if (!/^2026-11-\d{2}$/.test(p.duty_date || '') || p.duty_date < '2026-11-02' || p.duty_date > '2026-11-30' || p.duty_date === '2026-11-07') fail('วันที่เลือกอยู่นอกช่วงฝึกซ้อมหรือเป็นวันงดซ้อม');
+    const schedule = practiceSchedule(p.duty_date);
+    if (!schedule.enabled) fail('วันที่เลือกอยู่นอกช่วงฝึกซ้อมหรือเป็นวันงดซ้อม');
     if (!['maen','yaowaman','nipha','piyarat','phanu'].includes(p.team_id)) fail('คณะสีไม่ถูกต้อง');
     const names = p.teacher_names === undefined ? [p.teacher_name] : p.teacher_names;
     if (!Array.isArray(names) || names.length < 1 || names.length > 4 || names.some(name => typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 120)) fail('กรุณาระบุชื่อครู 1–4 คน ชื่อละ 2–120 ตัวอักษร');
@@ -53,8 +55,7 @@ Deno.serve(async req => {
     const { data: allowed, error: rateError } = await admin.rpc('cs_practice_claim_rate',{p_source:hash});
     if (rateError) throw rateError;
     if (!allowed) fail('มีการส่งรายงานถี่เกินไป กรุณารอ 10 นาทีแล้วลองใหม่',429);
-    const weekend = [0,6].includes(new Date(p.duty_date+'T12:00:00+07:00').getUTCDay());
-    const { error: insertError } = await admin.from('cs_practice_reports').insert({ id:p.id,duty_date:p.duty_date,team_id:p.team_id,teacher_name:p.teacher_name,teacher_names:p.teacher_names,outcome:p.outcome,details:p.details,action_taken:p.outcome==='incident'?p.action_taken:'',confirmed:true,start_time:weekend?'08:00':null,end_time:weekend?'16:00':p.duty_date<='2026-11-15'?'19:00':'20:00' });
+    const { error: insertError } = await admin.from('cs_practice_reports').insert({ id:p.id,duty_date:p.duty_date,team_id:p.team_id,teacher_name:p.teacher_name,teacher_names:p.teacher_names,outcome:p.outcome,details:p.details,action_taken:p.outcome==='incident'?p.action_taken:'',confirmed:true,start_time:schedule.start,end_time:schedule.end });
     if (insertError) { if (insertError.code === '23505') fail('รายงานนี้กำลังประมวลผล กรุณาลองใหม่อีกครั้ง',409); throw insertError; }
     inserted=p.id;
     const photos: {full:string;thumbnail:string}[]=[];
