@@ -24,7 +24,7 @@ export default function SystemHome({ navigate }) {
         <span className="system-choice-head"><span className="system-choice-icon"><Icon name="shirt" size={24} /></span><span className="system-choice-number">03 · SPORTS SHIRT</span></span>
         <h2>ระบบจัดการเสื้อกีฬาภายใน</h2><p>เปิดระบบจัดการเสื้อกีฬาภายในของโรงเรียนในแท็บใหม่</p><span className="system-choice-action">เข้าสู่ระบบจัดการเสื้อกีฬา <span><Icon name="external" size={18} /></span></span>
       </a>
-      <a className="system-choice zero-waste-choice" href="https://zer0waste.gritspace.cc/#daily">
+      <a className="system-choice zero-waste-choice" href="https://zer0waste.gritspace.cc/">
         <span className="system-choice-head">
           <span className="system-choice-icon"><Icon name="scale" size={24} /></span>
           <span className="system-choice-number">04 · ZERO WASTE</span>
