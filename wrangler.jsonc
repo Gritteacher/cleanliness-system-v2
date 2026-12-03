@@ -8,7 +8,7 @@
   "workers_dev": true,
   "routes": [{"pattern":"colorteam.gritspace.cc/*","zone_id":"21f909058b04133ce53107da2d72ec61"}],
   "minify": true,
-  "build": {"command":"node tools/verify-build.mjs"},
+  "build": {"command":"node tools/verify-build.mjs --production"},
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
