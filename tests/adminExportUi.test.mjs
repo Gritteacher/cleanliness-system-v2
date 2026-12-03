@@ -15,6 +15,11 @@ const render=(Component,props)=>renderToStaticMarkup(React.createElement(Compone
 test('public cleanliness page has no export button or dedicated print document',()=>{
  const html=render(Overview,{data:{date:'2026-11-02'},isAdmin:false});assert.ok(!html.includes('ส่งออก PDF'));assert.ok(!html.includes('class="clean-print"'));assert.ok(html.includes('ผลเวรประจำวัน'));
 });
+test('connection failure is never presented as no scheduled duty, even with stale data',()=>{
+ const html=render(Overview,{error:'missing configuration',data:{date:'2026-11-02',scheduledTeam:{short_name:'ข้อมูลเก่า'},rooms:[]}});
+ assert.ok(html.includes('เชื่อมต่อข้อมูลไม่สำเร็จ'));assert.ok(html.includes('ลองเชื่อมต่ออีกครั้ง'));
+ for(const message of ['วันนี้ไม่มีคณะเข้าเวร','ไม่มีคณะเข้าเวรตามตาราง','ยังไม่ได้กำหนดพื้นที่','ข้อมูลเก่า','ส่งออก PDF'])assert.ok(!html.includes(message));
+});
 test('admin cleanliness page retains its export action and prepared print report',()=>{
  const html=render(Overview,{data:{date:'2026-11-02'},isAdmin:true});assert.ok(html.includes('ส่งออก PDF'));assert.ok(html.includes('class="clean-print"'));
 });

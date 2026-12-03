@@ -21,7 +21,7 @@ function displayScore(value) {
   return value == null ? '—' : Number(value).toFixed(1);
 }
 
-export default function PublicOverview({ data, loading, date, onDateChange, onRefresh, navigate, isAdmin = false }) {
+export default function PublicOverview({ data, loading, error, date, onDateChange, onRefresh, navigate, isAdmin = false }) {
   const [activePhoto, setActivePhoto] = useState(null);
   const printRef=useRef(null);
   const [printError,setPrintError]=useState('');
@@ -46,6 +46,8 @@ export default function PublicOverview({ data, loading, date, onDateChange, onRe
     }catch(error){setPrintError(error.message);}
     finally{node.classList.remove('clean-measuring');setPrinting(false);}
   }
+
+  if (error) return <div className="page-container public-page"><section className="empty-panel tall" role="alert"><span className="empty-icon"><Icon name="refresh" /></span><h1>เชื่อมต่อข้อมูลไม่สำเร็จ</h1><p>ยังไม่สามารถยืนยันตารางเวรและคะแนนของวันที่เลือกได้ กรุณาลองใหม่อีกครั้ง</p><div className="hero-actions"><label className="date-control"><Icon name="calendar" /><input aria-label="วันที่ตรวจสอบเวร" type="date" value={date} onChange={event => onDateChange(event.target.value)} /></label><button className="button button-primary" type="button" onClick={() => onRefresh()}>ลองเชื่อมต่ออีกครั้ง</button></div></section></div>;
 
   return (
     <div className="page-container public-page">
