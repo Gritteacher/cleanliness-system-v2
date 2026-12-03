@@ -27,6 +27,7 @@ export default function App() {
   const [publicLoading, setPublicLoading] = useState(true);
   const [workspaceLoading, setWorkspaceLoading] = useState(true);
   const [error, setError] = useState('');
+  const [publicError, setPublicError] = useState('');
   const publicRequestId = useRef(0);
   const workspaceRequestId = useRef(0);
 
@@ -36,12 +37,12 @@ export default function App() {
     const background = options?.background === true;
     const requestId = ++publicRequestId.current;
     if (!background) setPublicLoading(true);
-    setError('');
+    setPublicError('');
     try {
       const next = await loadPublicOverview(date);
       if (requestId === publicRequestId.current) setPublicData(next);
     } catch (loadError) {
-      if (requestId === publicRequestId.current) setError(loadError.message);
+      if (requestId === publicRequestId.current) setPublicError(loadError.message);
     }
     if (requestId === publicRequestId.current) setPublicLoading(false);
   }, [date]);
@@ -98,7 +99,7 @@ export default function App() {
   else if (route === '/admin/accounts') page = authenticated(<AdminAccountsPage navigate={navigate} />, true);
   else if (route === '/admin') page = authenticated(<AdminSetupPage data={workspace} onRefresh={refreshWorkspace} navigate={navigate} />, true);
   else if (route === '/account') page = authenticated(<AccountPage user={user} onUpdated={refreshProfile} onLogout={handleLogout} />);
-  else page = <PublicOverview data={publicData} loading={publicLoading} date={date} onDateChange={setDate} onRefresh={refreshPublic} navigate={navigate} isAdmin={user?.role === 'admin' && user?.active === true} />;
+  else page = <PublicOverview data={publicData} loading={publicLoading} error={publicError} date={date} onDateChange={setDate} onRefresh={refreshPublic} navigate={navigate} isAdmin={user?.role === 'admin' && user?.active === true} />;
 
   return <div className="app-shell"><AppHeader user={user} route={route} navigate={navigate} onLogout={handleLogout} />{error ? <div className="global-error">{error}</div> : null}<main>{page}</main><AppFooter /><BottomNav user={user} route={route} navigate={navigate} /></div>;
 }

@@ -49,8 +49,23 @@ Migration สร้าง 15 ตาราง, RLS policies, helper functions, au
 
 ## Build
 
+ต้องมี `VITE_SUPABASE_URL` และ `VITE_SUPABASE_ANON_KEY` สำหรับโปรเจกต์นี้ใน environment หรือไฟล์ `.env.local` ที่ไม่ commit ลง Git ก่อน build ใช้เฉพาะ publishable/anon key ห้ามใช้ secret/service_role key
+
 ```bash
 npm run build
 ```
 
-ผลลัพธ์อยู่ใน `dist/` และตั้งค่า Netlify ให้ publish โฟลเดอร์นี้แล้ว
+ผลลัพธ์อยู่ใน `dist/` พร้อม `build-info.json` สำหรับตรวจสอบไฟล์จริงก่อน deploy ระบบจะหยุด build หากค่าการเชื่อมต่อไม่ครบ ผิดโปรเจกต์ หรือใช้กุญแจที่ไม่ใช่ public key และ Wrangler จะปฏิเสธไฟล์ที่ไม่มีข้อมูลตรวจสอบ รุ่นไม่ตรง หรือไฟล์ถูกเปลี่ยนหลัง build
+
+### Cloudflare production
+
+สำหรับเครื่องผู้ดูแลที่มีการเข้าสู่ระบบ Netlify เดิมไว้ สามารถนำค่าการเชื่อมต่อเดิมมาใช้เฉพาะใน process ของ build โดยไม่เขียนกุญแจลงไฟล์:
+
+```bash
+node --dns-result-order=ipv4first tools/cloudflare-settings.mjs build
+npx wrangler deploy
+```
+
+เว็บไซต์จริงโฮสต์ที่ Cloudflare Workers (`colorteam-activities`) ตัวช่วยข้างต้นอ่านเฉพาะการตั้งค่าที่มีอยู่เดิมจาก Netlify ไม่ได้ย้ายโฮสต์หรือแก้ข้อมูลฐานข้อมูล
+
+หากใช้ Workers Builds/CI ต้องตั้งทั้งสองค่าใน **Settings > Build > Build variables and secrets** ของช่องทางนั้นด้วย การมี runtime variables/secrets ใน Worker อย่างเดียวไม่ทำให้ Vite เห็นค่าตอน build ห้ามใช้ `--no-build` เพื่อข้ามการตรวจสอบของ Wrangler
