@@ -59,6 +59,8 @@ npm run build
 
 ### Cloudflare production
 
+**ต้อง merge PR เข้า `main` ก่อน release ทุกครั้ง** แล้ว fetch และใช้ checkout ที่สะอาดของ commit ล่าสุดจาก `origin/main` เท่านั้น ห้าม deploy จาก feature branch หรือสำเนาเก่า แม้เลขเวอร์ชันจะเหมือนกัน Wrangler จะตรวจทั้ง source commit, สถานะไฟล์, metadata และไฟล์เว็บจริงก่อนอัปโหลด
+
 สำหรับเครื่องผู้ดูแลที่มีการเข้าสู่ระบบ Netlify เดิมไว้ สามารถนำค่าการเชื่อมต่อเดิมมาใช้เฉพาะใน process ของ build โดยไม่เขียนกุญแจลงไฟล์:
 
 ```bash
@@ -69,3 +71,5 @@ npx wrangler deploy
 เว็บไซต์จริงโฮสต์ที่ Cloudflare Workers (`colorteam-activities`) ตัวช่วยข้างต้นอ่านเฉพาะการตั้งค่าที่มีอยู่เดิมจาก Netlify ไม่ได้ย้ายโฮสต์หรือแก้ข้อมูลฐานข้อมูล
 
 หากใช้ Workers Builds/CI ต้องตั้งทั้งสองค่าใน **Settings > Build > Build variables and secrets** ของช่องทางนั้นด้วย การมี runtime variables/secrets ใน Worker อย่างเดียวไม่ทำให้ Vite เห็นค่าตอน build ห้ามใช้ `--no-build` เพื่อข้ามการตรวจสอบของ Wrangler
+
+หลาย worktree ในเครื่องนี้ชี้ไป Worker เดียวกัน การ deploy จาก worktree ใดก็ตามจะทับเว็บจริงทั้งหมด หากมีหลายแชตกำลังแก้โปรเจกต์ ให้รวมงานเข้า main และเลือก release เพียงครั้งเดียว ไม่ deploy แข่งกันเพื่อแก้อาการที่อีกงานนำไฟล์เก่าขึ้นมาทับ

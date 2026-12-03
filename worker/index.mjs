@@ -20,11 +20,26 @@ function runtime(env){return{
 };}
 function json(value,status=200){return new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});}
 const handlers={'create-practice-pdf':practicePdf,'create-public-pdf':publicPdf,'validate-pdf-login':validatePdfLogin};
+const htmlCacheBuster='20261203-zero-waste-domain';
+
+function isHtmlShellRequest(request,url){
+  return request.method==='GET'&&!url.pathname.startsWith('/assets/')&&!url.pathname.includes('.');
+}
+
+async function fetchHtmlShell(request,env,url){
+  const assetUrl=new URL(url);
+  assetUrl.searchParams.set('__html_version',htmlCacheBuster);
+  const response=await env.ASSETS.fetch(new Request(assetUrl,request));
+  const headers=new Headers(response.headers);
+  headers.set('Cache-Control','no-store, no-cache, must-revalidate');
+  headers.delete('ETag');
+  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+}
 
 export default {
   async fetch(request,env){
     const url=new URL(request.url),name=apiName(url.pathname);
-    if(name===null)return env.ASSETS.fetch(request);
+    if(name===null)return isHtmlShellRequest(request,url)?fetchHtmlShell(request,env,url):env.ASSETS.fetch(request);
     if(name==='health')return json({ok:true,version:APP_VERSION,hosting:'cloudflare-workers',freeOnly:true,pdfEnabled:env.FREE_PLAN_CONFIRMED==='true'});
     // Email jobs are scheduled internally, never callable as an anonymous HTTP
     // endpoint. This prevents the legacy background URL being used for spam.
