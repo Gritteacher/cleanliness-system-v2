@@ -10,7 +10,7 @@ export default function SystemHome({ navigate }) {
       <p>พื้นที่สำหรับดูแลความสะอาดและกิจกรรมคณะสีของโรงเรียน</p>
       <div className="system-home-colors" aria-hidden="true"><i /><i /><i /><i /><i /></div>
     </header>
-    <div className="system-section-heading"><h2>เลือกระบบที่ต้องการใช้งาน</h2><span>3 ระบบ</span></div>
+    <div className="system-section-heading"><h2>เลือกระบบที่ต้องการใช้งาน</h2><span>4 ระบบ</span></div>
     <div className="system-choice-grid">
       <button type="button" className="system-choice cleanliness-choice" onClick={() => navigate('/cleanliness')}>
         <span className="system-choice-head"><span className="system-choice-icon"><Icon name="sparkle" size={24} /></span><span className="system-choice-number">01 · CLEANLINESS</span></span>
@@ -23,6 +23,15 @@ export default function SystemHome({ navigate }) {
       <a className="system-choice shirt-choice" href="https://dsnsize.gritspace.cc/" target="_blank" rel="noopener noreferrer" aria-label="ระบบจัดการเสื้อกีฬาภายใน (เปิดแท็บใหม่)">
         <span className="system-choice-head"><span className="system-choice-icon"><Icon name="shirt" size={24} /></span><span className="system-choice-number">03 · SPORTS SHIRT</span></span>
         <h2>ระบบจัดการเสื้อกีฬาภายใน</h2><p>เปิดระบบจัดการเสื้อกีฬาภายในของโรงเรียนในแท็บใหม่</p><span className="system-choice-action">เข้าสู่ระบบจัดการเสื้อกีฬา <span><Icon name="external" size={18} /></span></span>
+      </a>
+      <a className="system-choice zero-waste-choice" href="https://zero-waste-bottle-bank.class-grits-online.workers.dev/#daily">
+        <span className="system-choice-head">
+          <span className="system-choice-icon"><Icon name="scale" size={24} /></span>
+          <span className="system-choice-number">04 · ZERO WASTE</span>
+        </span>
+        <h2>ธนาคารขวด ZERO WASTE</h2>
+        <p>ดูยอดชั่งขวดรายวัน แยกตามคณะสีและห้องเรียน</p>
+        <span className="system-choice-action">ดูยอดชั่งรายวัน <span><Icon name="external" size={18} /></span></span>
       </a>
     </div>
   </section>;
